@@ -1,6 +1,7 @@
 name = "lumo"
 main = "worker/index.js"
 compatibility_date = "2025-01-01"
+workers_dev = true
 
 [assets]
 directory = "./dist/client"
