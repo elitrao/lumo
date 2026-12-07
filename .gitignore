@@ -8,4 +8,5 @@ public/cv-daniil-samoilenko.pdf
 AGENTS.md
 DESIGN_QA.md
 .serena/
-.openai/
+.openai/*
+!.openai/hosting.json
