@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+public/cv-daniil-samoilenko.pdf
+AGENTS.md
+DESIGN_QA.md
+.serena/
+.openai/
