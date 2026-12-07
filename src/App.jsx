@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight, Headset, Tag } from "@phosphor-icons/react";
+import { ArrowUp, ArrowUpRight, Calculator, Headset, Tag } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 
 const currencies = ["€", "£", "$"];
@@ -45,6 +45,31 @@ const plans = [
     features: ["6 удалённых задач в месяц", "Персональный оператор", "Скидка на дополнительные обращения"],
   },
 ];
+
+const economicsDefaults = {
+  operatorHourly: 12,
+  taskMinutes: 30,
+  diagnosisMinutes: 20,
+  masterShare: 8,
+  masterPayout: 20,
+  paymentFee: 3.2,
+  otherVariable: 1.5,
+  cac: 25,
+  churn: 8,
+  fixedCosts: 500,
+  activeClients: 100,
+};
+
+const masterFactors = [0, 0.75, 1.2];
+
+function formatEuro(value, digits = 1) {
+  const numeric = Number.isFinite(value) ? value : 0;
+  const sign = numeric < 0 ? "−" : "";
+  return `${sign}€${Math.abs(numeric).toLocaleString("ru-RU", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })}`;
+}
 
 function Reveal({ children, className = "", delay = 0 }) {
   const ref = useRef(null);
@@ -95,6 +120,175 @@ function CurrencyPrice({ value }) {
   );
 }
 
+function NumberField({ label, value, onChange, suffix, min = 0, step = 1 }) {
+  return (
+    <label className="economics-field">
+      <span>{label}</span>
+      <span className="economics-input-wrap">
+        <input
+          type="number"
+          inputMode="decimal"
+          min={min}
+          step={step}
+          value={value}
+          onChange={onChange}
+        />
+        <em>{suffix}</em>
+      </span>
+    </label>
+  );
+}
+
+function UnitEconomicsSimulator() {
+  const [assumptions, setAssumptions] = useState(economicsDefaults);
+  const [planValues, setPlanValues] = useState(() => plans.map(({ name, price }, index) => ({
+    name,
+    price,
+    tasks: [1, 3, 6][index],
+  })));
+
+  const updateAssumption = (key) => (event) => {
+    const value = Number(event.target.value);
+    setAssumptions((current) => ({ ...current, [key]: Number.isFinite(value) ? value : 0 }));
+  };
+
+  const updatePlan = (index, key) => (event) => {
+    const value = Number(event.target.value);
+    setPlanValues((current) => current.map((plan, planIndex) => (
+      planIndex === index ? { ...plan, [key]: Number.isFinite(value) ? value : 0 } : plan
+    )));
+  };
+
+  const reset = () => {
+    setAssumptions(economicsDefaults);
+    setPlanValues(plans.map(({ name, price }, index) => ({ name, price, tasks: [1, 3, 6][index] })));
+  };
+
+  const results = planValues.map((plan, index) => {
+    const taskCost = plan.tasks * assumptions.taskMinutes / 60 * assumptions.operatorHourly;
+    const diagnosisCost = assumptions.diagnosisMinutes / 60 * assumptions.operatorHourly;
+    const masterCost = masterFactors[index] * assumptions.masterShare / 100 * assumptions.masterPayout;
+    const paymentCost = plan.price * assumptions.paymentFee / 100;
+    const recurringCost = taskCost + masterCost + paymentCost + assumptions.otherVariable;
+    const firstMonthCost = recurringCost + diagnosisCost;
+    const recurringProfit = plan.price - recurringCost;
+    const firstMonthProfit = plan.price - firstMonthCost;
+    const margin = plan.price > 0 ? recurringProfit / plan.price * 100 : 0;
+    const payback = recurringProfit > 0 ? assumptions.cac / recurringProfit : null;
+    const breakEven = recurringProfit > 0 ? Math.ceil(assumptions.fixedCosts / recurringProfit) : null;
+    const ltv = recurringProfit > 0 ? recurringProfit / Math.max(assumptions.churn / 100, 0.01) : 0;
+
+    return {
+      ...plan,
+      recurringCost,
+      firstMonthCost,
+      recurringProfit,
+      firstMonthProfit,
+      margin,
+      payback,
+      breakEven,
+      ltv,
+    };
+  });
+
+  const starter = results[0];
+  const starterMonthlyResult = starter.recurringProfit * assumptions.activeClients - assumptions.fixedCosts;
+
+  return (
+    <Reveal className="section-wrap economics-wrap" delay={180}>
+      <section className="economics-section" id="economics" aria-labelledby="economics-title">
+        <div className="economics-intro">
+          <div>
+            <h2 id="economics-title">Проверим тарифы до запуска</h2>
+            <p>
+              Меняй вводные и сразу увидишь, сколько остаётся после оператора, мастера и платежей.
+              Это рабочая гипотеза — после первых 10–20 семей подставим фактические цифры.
+            </p>
+          </div>
+          <div className="economics-badge">
+            <Calculator size={19} weight="bold" aria-hidden="true" />
+            <span>Симулятор в евро</span>
+          </div>
+        </div>
+
+        <div className="economics-layout">
+          <aside className="economics-controls" aria-label="Вводные для расчёта">
+            <div className="economics-controls-head">
+              <h3>Вводные</h3>
+              <button type="button" onClick={reset}>Сбросить</button>
+            </div>
+            <div className="economics-fields">
+              <NumberField label="Ставка оператора" value={assumptions.operatorHourly} onChange={updateAssumption("operatorHourly")} suffix="€ / час" step={0.5} />
+              <NumberField label="Время одной задачи" value={assumptions.taskMinutes} onChange={updateAssumption("taskMinutes")} suffix="мин" />
+              <NumberField label="Первичная диагностика" value={assumptions.diagnosisMinutes} onChange={updateAssumption("diagnosisMinutes")} suffix="мин" />
+              <NumberField label="Доля задач с мастером" value={assumptions.masterShare} onChange={updateAssumption("masterShare")} suffix="%" step={0.5} />
+              <NumberField label="Выплата мастеру" value={assumptions.masterPayout} onChange={updateAssumption("masterPayout")} suffix="€" step={0.5} />
+              <NumberField label="Комиссия платежа" value={assumptions.paymentFee} onChange={updateAssumption("paymentFee")} suffix="%" step={0.1} />
+              <NumberField label="Прочие расходы" value={assumptions.otherVariable} onChange={updateAssumption("otherVariable")} suffix="€ / клиент" step={0.5} />
+              <NumberField label="Привлечение клиента" value={assumptions.cac} onChange={updateAssumption("cac")} suffix="€" step={0.5} />
+              <NumberField label="Месячный отток" value={assumptions.churn} onChange={updateAssumption("churn")} suffix="%" step={0.5} />
+              <NumberField label="Постоянные расходы" value={assumptions.fixedCosts} onChange={updateAssumption("fixedCosts")} suffix="€ / мес" step={10} />
+              <NumberField label="Активных клиентов" value={assumptions.activeClients} onChange={updateAssumption("activeClients")} suffix="чел" />
+            </div>
+          </aside>
+
+          <div className="economics-output">
+            <div className="economics-results">
+              {results.map((result, index) => (
+                <article className={`economics-plan${index === 1 ? " is-featured" : ""}`} key={result.name}>
+                  <div className="economics-plan-head">
+                    <h3>{result.name}</h3>
+                    <span>{result.tasks} задач</span>
+                  </div>
+                  <div className="economics-plan-edit">
+                    <label>
+                      <span>Цена</span>
+                      <input type="number" min="0" step="1" value={result.price} onChange={updatePlan(index, "price")} aria-label={`Цена тарифа ${result.name}`} />
+                      <em>€ / мес</em>
+                    </label>
+                    <label>
+                      <span>Задач</span>
+                      <input type="number" min="0" step="1" value={result.tasks} onChange={updatePlan(index, "tasks")} aria-label={`Количество задач тарифа ${result.name}`} />
+                    </label>
+                  </div>
+                  <dl className="economics-metrics">
+                    <div><dt>Себестоимость, 1-й месяц</dt><dd>{formatEuro(result.firstMonthCost)}</dd></div>
+                    <div><dt>Маржа, повторный месяц</dt><dd className={result.recurringProfit < 0 ? "is-negative" : ""}>{formatEuro(result.recurringProfit)}</dd></div>
+                    <div><dt>Маржинальность</dt><dd>{Math.round(result.margin)}%</dd></div>
+                    <div><dt>Окупаемость привлечения</dt><dd>{result.payback ? `${result.payback.toFixed(1)} мес` : "не окупается"}</dd></div>
+                  </dl>
+                  <p className={`economics-status${result.firstMonthProfit < 0 ? " is-negative" : ""}`}>
+                    {result.firstMonthProfit < 0 ? "Убыточен в первый месяц" : `Первый месяц: ${formatEuro(result.firstMonthProfit)}`}
+                  </p>
+                </article>
+              ))}
+            </div>
+
+            <div className={`economics-summary${starter.firstMonthProfit < 0 ? " is-warning" : ""}`}>
+              <div>
+                <strong>{formatEuro(starter.firstMonthProfit)}</strong>
+                <span>остаётся с одного клиента на «Спокойствии» в первый месяц</span>
+              </div>
+              <div>
+                <strong>{starter.breakEven ?? "—"}</strong>
+                <span>клиентов нужно на «Спокойствии», чтобы покрыть постоянные расходы</span>
+              </div>
+              <div>
+                <strong>{formatEuro(starterMonthlyResult, 0)}</strong>
+                <span>результат в месяц при {assumptions.activeClients} клиентах на «Спокойствии»</span>
+              </div>
+            </div>
+
+            <p className="economics-footnote">
+              LTV по текущему сценарию для «Спокойствия»: {formatEuro(starter.ltv, 0)}. Если фактическая задача длится дольше или чаще требует мастера, подними цену или сократи лимит.
+            </p>
+          </div>
+        </div>
+      </section>
+    </Reveal>
+  );
+}
+
 export function App() {
   const [isCompactHeader, setIsCompactHeader] = useState(false);
 
@@ -129,6 +323,7 @@ export function App() {
           <nav className="main-nav" aria-label="Основная навигация">
             <a href="#top">Главная</a>
             <a href="#pricing">Тарифы</a>
+            <a href="#economics">Экономика</a>
           </nav>
           <a
             className="header-cta"
@@ -205,6 +400,8 @@ export function App() {
           </section>
         </Reveal>
 
+        <UnitEconomicsSimulator />
+
         <Reveal className="section-wrap app-panel-wrap" delay={120}>
           <section className="app-panel" id="app" aria-labelledby="app-panel-title">
             <div className="app-panel-copy">
@@ -251,6 +448,7 @@ export function App() {
           <nav className="footer-nav" aria-label="Навигация в подвале">
             <a href="#top">Главная</a>
             <a href="#pricing">Тарифы</a>
+            <a href="#economics">Экономика</a>
             <a href="#app">Приложение</a>
           </nav>
         </div>
