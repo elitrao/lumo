@@ -144,7 +144,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = "Lumo | General";
+    document.title = "Lumo";
   }, [language]);
 
   useEffect(() => {
