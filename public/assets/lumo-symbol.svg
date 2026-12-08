@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="115 55 430 345" role="img" aria-label="Lumo — heart and handshake symbol">
+<title>Lumo — heart and handshake symbol</title>
+<defs>
+  <linearGradient id="left" x1="0.16" y1="0" x2="0.83" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#147BFA"/><stop offset="0.53" stop-color="#075DF5"/><stop offset="1" stop-color="#0047E8"/></linearGradient>
+  <linearGradient id="right" x1="0.78" y1="0" x2="0.32" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#6DD0F5"/><stop offset="0.5" stop-color="#2DA8F6"/><stop offset="1" stop-color="#0782EC"/></linearGradient>
+</defs>
+<g id="heart-handshake">
+  <path fill="url(#left)" d="M318 116 C280 71 214 69 174 111 C134 151 135 205 173 247 C211 289 268 340 307 368 C321 378 337 377 348 365 C356 356 355 350 347 342 L287 286 C277 277 289 265 299 275 L365 337 Q369 341 371 351 L399 330 Q405 325 398 317 L333 253 Q325 246 332 240 Q339 234 347 242 L411 304 Q416 310 421 311 L436 296 Q446 286 436 275 L352 192 L320 216 C300 230 275 223 264 204 C251 184 261 168 273 157 Z"/>
+  <path fill="url(#right)" d="M282 174 L341 117 C384 74 438 70 477 103 C522 142 523 200 489 238 L456 273 L362 180 Q351 168 340 180 L312 202 C298 213 282 209 276 198 Q269 185 282 174 Z"/>
+</g>
+</svg>

@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight, Calculator, Headset, Tag } from "@phosphor-icons/react";
+import { Headset } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 
 const currencies = ["€", "£", "$"];
@@ -46,29 +46,44 @@ const plans = [
   },
 ];
 
-const economicsDefaults = {
-  operatorHourly: 12,
-  taskMinutes: 30,
-  diagnosisMinutes: 20,
-  masterShare: 8,
-  masterPayout: 20,
-  paymentFee: 3.2,
-  otherVariable: 1.5,
-  cac: 25,
-  churn: 8,
-  fixedCosts: 500,
-  activeClients: 100,
-};
+const englishPlans = [
+  {
+    name: "Calm",
+    description: "For one loved one and a few regular requests.",
+    features: ["1 remote support request / month", "Initial device check", "A dedicated operator and summary"],
+  },
+  {
+    name: "Family",
+    description: "Support for two or three family members.",
+    features: ["3 remote support requests / month", "Priority response", "Coordination with a local technician"],
+  },
+  {
+    name: "Care",
+    description: "For families who want to delegate digital tasks.",
+    features: ["6 remote support requests / month", "A personal operator", "Discounts on additional requests"],
+  },
+];
 
-const masterFactors = [0, 0.75, 1.2];
+function Flag({ language }) {
+  if (language === "ru") {
+    return (
+      <svg className="language-flag" viewBox="0 0 24 16" aria-hidden="true">
+        <rect width="24" height="16" rx="2.5" fill="#fff" />
+        <path d="M0 5.34h24v5.32H0z" fill="#2675d8" />
+        <path d="M0 10.66h24V16H0z" fill="#ed4451" />
+      </svg>
+    );
+  }
 
-function formatEuro(value, digits = 1) {
-  const numeric = Number.isFinite(value) ? value : 0;
-  const sign = numeric < 0 ? "−" : "";
-  return `${sign}€${Math.abs(numeric).toLocaleString("ru-RU", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })}`;
+  return (
+    <svg className="language-flag" viewBox="0 0 24 16" aria-hidden="true">
+      <rect width="24" height="16" rx="2.5" fill="#17427e" />
+      <path d="m0 0 24 16M24 0 0 16" stroke="#fff" strokeWidth="4" />
+      <path d="m0 0 24 16M24 0 0 16" stroke="#e54858" strokeWidth="1.7" />
+      <path d="M12 0v16M0 8h24" stroke="#fff" strokeWidth="5" />
+      <path d="M12 0v16M0 8h24" stroke="#e54858" strokeWidth="2.4" />
+    </svg>
+  );
 }
 
 function Reveal({ children, className = "", delay = 0 }) {
@@ -120,184 +135,25 @@ function CurrencyPrice({ value }) {
   );
 }
 
-function NumberField({ label, value, onChange, suffix, min = 0, step = 1 }) {
-  return (
-    <label className="economics-field">
-      <span>{label}</span>
-      <span className="economics-input-wrap">
-        <input
-          type="number"
-          inputMode="decimal"
-          min={min}
-          step={step}
-          value={value}
-          onChange={onChange}
-        />
-        <em>{suffix}</em>
-      </span>
-    </label>
-  );
-}
-
-function UnitEconomicsSimulator() {
-  const [assumptions, setAssumptions] = useState(economicsDefaults);
-  const [planValues, setPlanValues] = useState(() => plans.map(({ name, price }, index) => ({
-    name,
-    price,
-    tasks: [1, 3, 6][index],
-  })));
-
-  const updateAssumption = (key) => (event) => {
-    const value = Number(event.target.value);
-    setAssumptions((current) => ({ ...current, [key]: Number.isFinite(value) ? value : 0 }));
-  };
-
-  const updatePlan = (index, key) => (event) => {
-    const value = Number(event.target.value);
-    setPlanValues((current) => current.map((plan, planIndex) => (
-      planIndex === index ? { ...plan, [key]: Number.isFinite(value) ? value : 0 } : plan
-    )));
-  };
-
-  const reset = () => {
-    setAssumptions(economicsDefaults);
-    setPlanValues(plans.map(({ name, price }, index) => ({ name, price, tasks: [1, 3, 6][index] })));
-  };
-
-  const results = planValues.map((plan, index) => {
-    const taskCost = plan.tasks * assumptions.taskMinutes / 60 * assumptions.operatorHourly;
-    const diagnosisCost = assumptions.diagnosisMinutes / 60 * assumptions.operatorHourly;
-    const masterCost = masterFactors[index] * assumptions.masterShare / 100 * assumptions.masterPayout;
-    const paymentCost = plan.price * assumptions.paymentFee / 100;
-    const recurringCost = taskCost + masterCost + paymentCost + assumptions.otherVariable;
-    const firstMonthCost = recurringCost + diagnosisCost;
-    const recurringProfit = plan.price - recurringCost;
-    const firstMonthProfit = plan.price - firstMonthCost;
-    const margin = plan.price > 0 ? recurringProfit / plan.price * 100 : 0;
-    const payback = recurringProfit > 0 ? assumptions.cac / recurringProfit : null;
-    const breakEven = recurringProfit > 0 ? Math.ceil(assumptions.fixedCosts / recurringProfit) : null;
-    const ltv = recurringProfit > 0 ? recurringProfit / Math.max(assumptions.churn / 100, 0.01) : 0;
-
-    return {
-      ...plan,
-      recurringCost,
-      firstMonthCost,
-      recurringProfit,
-      firstMonthProfit,
-      margin,
-      payback,
-      breakEven,
-      ltv,
-    };
-  });
-
-  const starter = results[0];
-  const starterMonthlyResult = starter.recurringProfit * assumptions.activeClients - assumptions.fixedCosts;
-
-  return (
-    <Reveal className="section-wrap economics-wrap" delay={180}>
-      <section className="economics-section" id="economics" aria-labelledby="economics-title">
-        <div className="economics-intro">
-          <div>
-            <h2 id="economics-title">Проверим тарифы до запуска</h2>
-            <p>
-              Меняй вводные и сразу увидишь, сколько остаётся после оператора, мастера и платежей.
-              Это рабочая гипотеза — после первых 10–20 семей подставим фактические цифры.
-            </p>
-          </div>
-          <div className="economics-badge">
-            <Calculator size={19} weight="bold" aria-hidden="true" />
-            <span>Симулятор в евро</span>
-          </div>
-        </div>
-
-        <div className="economics-layout">
-          <aside className="economics-controls" aria-label="Вводные для расчёта">
-            <div className="economics-controls-head">
-              <h3>Вводные</h3>
-              <button type="button" onClick={reset}>Сбросить</button>
-            </div>
-            <div className="economics-fields">
-              <NumberField label="Ставка оператора" value={assumptions.operatorHourly} onChange={updateAssumption("operatorHourly")} suffix="€ / час" step={0.5} />
-              <NumberField label="Время одной задачи" value={assumptions.taskMinutes} onChange={updateAssumption("taskMinutes")} suffix="мин" />
-              <NumberField label="Первичная диагностика" value={assumptions.diagnosisMinutes} onChange={updateAssumption("diagnosisMinutes")} suffix="мин" />
-              <NumberField label="Доля задач с мастером" value={assumptions.masterShare} onChange={updateAssumption("masterShare")} suffix="%" step={0.5} />
-              <NumberField label="Выплата мастеру" value={assumptions.masterPayout} onChange={updateAssumption("masterPayout")} suffix="€" step={0.5} />
-              <NumberField label="Комиссия платежа" value={assumptions.paymentFee} onChange={updateAssumption("paymentFee")} suffix="%" step={0.1} />
-              <NumberField label="Прочие расходы" value={assumptions.otherVariable} onChange={updateAssumption("otherVariable")} suffix="€ / клиент" step={0.5} />
-              <NumberField label="Привлечение клиента" value={assumptions.cac} onChange={updateAssumption("cac")} suffix="€" step={0.5} />
-              <NumberField label="Месячный отток" value={assumptions.churn} onChange={updateAssumption("churn")} suffix="%" step={0.5} />
-              <NumberField label="Постоянные расходы" value={assumptions.fixedCosts} onChange={updateAssumption("fixedCosts")} suffix="€ / мес" step={10} />
-              <NumberField label="Активных клиентов" value={assumptions.activeClients} onChange={updateAssumption("activeClients")} suffix="чел" />
-            </div>
-          </aside>
-
-          <div className="economics-output">
-            <div className="economics-results">
-              {results.map((result, index) => (
-                <article className={`economics-plan${index === 1 ? " is-featured" : ""}`} key={result.name}>
-                  <div className="economics-plan-head">
-                    <h3>{result.name}</h3>
-                    <span>{result.tasks} задач</span>
-                  </div>
-                  <div className="economics-plan-edit">
-                    <label>
-                      <span>Цена</span>
-                      <input type="number" min="0" step="1" value={result.price} onChange={updatePlan(index, "price")} aria-label={`Цена тарифа ${result.name}`} />
-                      <em>€ / мес</em>
-                    </label>
-                    <label>
-                      <span>Задач</span>
-                      <input type="number" min="0" step="1" value={result.tasks} onChange={updatePlan(index, "tasks")} aria-label={`Количество задач тарифа ${result.name}`} />
-                    </label>
-                  </div>
-                  <dl className="economics-metrics">
-                    <div><dt>Себестоимость, 1-й месяц</dt><dd>{formatEuro(result.firstMonthCost)}</dd></div>
-                    <div><dt>Маржа, повторный месяц</dt><dd className={result.recurringProfit < 0 ? "is-negative" : ""}>{formatEuro(result.recurringProfit)}</dd></div>
-                    <div><dt>Маржинальность</dt><dd>{Math.round(result.margin)}%</dd></div>
-                    <div><dt>Окупаемость привлечения</dt><dd>{result.payback ? `${result.payback.toFixed(1)} мес` : "не окупается"}</dd></div>
-                  </dl>
-                  <p className={`economics-status${result.firstMonthProfit < 0 ? " is-negative" : ""}`}>
-                    {result.firstMonthProfit < 0 ? "Убыточен в первый месяц" : `Первый месяц: ${formatEuro(result.firstMonthProfit)}`}
-                  </p>
-                </article>
-              ))}
-            </div>
-
-            <div className={`economics-summary${starter.firstMonthProfit < 0 ? " is-warning" : ""}`}>
-              <div>
-                <strong>{formatEuro(starter.firstMonthProfit)}</strong>
-                <span>остаётся с одного клиента на «Спокойствии» в первый месяц</span>
-              </div>
-              <div>
-                <strong>{starter.breakEven ?? "—"}</strong>
-                <span>клиентов нужно на «Спокойствии», чтобы покрыть постоянные расходы</span>
-              </div>
-              <div>
-                <strong>{formatEuro(starterMonthlyResult, 0)}</strong>
-                <span>результат в месяц при {assumptions.activeClients} клиентах на «Спокойствии»</span>
-              </div>
-            </div>
-
-            <p className="economics-footnote">
-              LTV по текущему сценарию для «Спокойствия»: {formatEuro(starter.ltv, 0)}. Если фактическая задача длится дольше или чаще требует мастера, подними цену или сократи лимит.
-            </p>
-          </div>
-        </div>
-      </section>
-    </Reveal>
-  );
-}
-
 export function App() {
   const [isCompactHeader, setIsCompactHeader] = useState(false);
+  const [activeHelpStep, setActiveHelpStep] = useState(0);
+  const [language, setLanguage] = useState("ru");
+  const isEnglish = language === "en";
+  const heroRef = useRef(null);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = "Lumo | General";
+  }, [language]);
 
   useEffect(() => {
     let frame = 0;
     const handleScroll = () => {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
-        setIsCompactHeader(window.scrollY > 96);
+        const scrollY = window.scrollY;
+        setIsCompactHeader((wasCompact) => wasCompact ? scrollY > 56 : scrollY > 112);
         frame = 0;
       });
     };
@@ -309,62 +165,91 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const hero = heroRef.current;
+    const image = hero?.querySelector(".hero-media img");
+    const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!hero || !image || !hasFinePointer || prefersReducedMotion) return;
+
+    let frame = 0;
+    let offsetX = 0;
+    let offsetY = 0;
+    const applyOffset = () => {
+      image.style.setProperty("--hero-offset-x", `${offsetX.toFixed(2)}px`);
+      image.style.setProperty("--hero-offset-y", `${offsetY.toFixed(2)}px`);
+      frame = 0;
+    };
+    const handlePointerMove = (event) => {
+      const bounds = hero.getBoundingClientRect();
+      offsetX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 7;
+      offsetY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 5;
+      if (!frame) frame = window.requestAnimationFrame(applyOffset);
+    };
+    const resetOffset = () => {
+      offsetX = 0;
+      offsetY = 0;
+      if (!frame) frame = window.requestAnimationFrame(applyOffset);
+    };
+
+    hero.addEventListener("pointermove", handlePointerMove, { passive: true });
+    hero.addEventListener("pointerleave", resetOffset);
+    return () => {
+      hero.removeEventListener("pointermove", handlePointerMove);
+      hero.removeEventListener("pointerleave", resetOffset);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
     <div className="site-shell" id="top">
       <header className={`site-header${isCompactHeader ? " is-compact" : ""}`}>
         <div className="header-pill">
-          <a className="brand-logo" href="#top" aria-label="Lumo — на главную">
-            <svg className="brand-logo-mark" viewBox="0 0 32 32" aria-hidden="true">
-              <path d="M7 16a9 9 0 0 1 9-9h9v9a9 9 0 0 1-9 9H7v-9Z" />
-              <circle cx="16" cy="16" r="3" />
-            </svg>
-            <span>Lumo</span>
+          <a className="brand-logo" href="#top" aria-label={isEnglish ? "Lumo — home" : "Lumo — на главную"}>
+            <img className="brand-logo-mark" src="/assets/lumo-symbol.svg" alt="" aria-hidden="true" />
+            <img className="brand-logo-wordmark" src="/assets/lumo-wordmark-black.svg" alt="" aria-hidden="true" />
           </a>
-          <nav className="main-nav" aria-label="Основная навигация">
-            <a href="#top">Главная</a>
-            <a href="#pricing">Тарифы</a>
-            <a href="#economics">Экономика</a>
+          <nav className="main-nav" aria-label={isEnglish ? "Main navigation" : "Основная навигация"}>
+            <a href="#top">{isEnglish ? "Home" : "Главная"}</a>
+            <a href="#pricing">{isEnglish ? "Plans" : "Тарифы"}</a>
+            <a href="#app">{isEnglish ? "How it works" : "Как это работает"}</a>
           </nav>
-          <a
-            className="header-cta"
-            href={isCompactHeader ? "#top" : "mailto:hello@opora.example"}
-            aria-label={isCompactHeader ? "Вернуться наверх" : "Оставить заявку"}
-            title={isCompactHeader ? "Вернуться наверх" : undefined}
-          >
-            <span className="header-cta-label">Оставить заявку</span>
-            {isCompactHeader ? (
-              <ArrowUp size={18} weight="bold" aria-hidden="true" />
-            ) : (
-              <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
-            )}
-          </a>
+          <div className="language-switch">
+            <button
+              type="button"
+              className="is-active"
+              aria-label={isEnglish ? "Switch to Russian" : "Switch to English"}
+              onClick={() => setLanguage(isEnglish ? "ru" : "en")}
+            >
+              <Flag language={language} />
+              <span>{language.toUpperCase()}</span>
+            </button>
+          </div>
         </div>
       </header>
 
       <main>
-        <section className="hero section-frame" aria-labelledby="hero-title">
+        <section className="hero section-frame" aria-labelledby="hero-title" ref={heroRef}>
           <div className="hero-copy">
             <h1 id="hero-title">
-              Пожилым людям
-              <span>понятен цифровой мир</span>
+              {isEnglish ? "Digital life" : "Пожилым людям"}
+              <span>{isEnglish ? "made easier" : "понятен цифровой мир"}</span>
             </h1>
             <p className="hero-subtitle">
-              Помогаем освоить смартфон и цифровые сервисы спокойно, шаг за шагом и без ощущения «я не справлюсь».
+              {isEnglish
+                ? "Helping the non-digital generation set up smartphones and digital services."
+                : "Помогаем настроить смартфон и цифровые сервисы не цифровому поколению"}
             </p>
             <div className="hero-actions">
               <a className="button button-dark" href="mailto:hello@opora.example">
                 <Headset size={18} weight="bold" aria-hidden="true" />
-                <span>Подключить поддержку</span>
-              </a>
-              <a className="text-link pricing-link" href="#pricing">
-                <span>Тарифы</span>
-                <Tag size={18} weight="bold" aria-hidden="true" />
+                <span>{isEnglish ? "Get support" : "Подключить поддержку"}</span>
               </a>
             </div>
           </div>
 
           <figure className="hero-media">
-            <img src="/assets/opora-hero.png" alt="Спокойный домашний пейзаж за окном" />
+            <img src="/assets/opora-hero.png" alt={isEnglish ? "A peaceful landscape seen through a window" : "Спокойный домашний пейзаж за окном"} />
           </figure>
         </section>
 
@@ -372,7 +257,7 @@ export function App() {
           <section className="pricing-section" id="pricing" aria-labelledby="pricing-title">
             <div className="pricing-intro">
               <Reveal className="pricing-title-reveal" delay={0}>
-                <h2 id="pricing-title">Цифровая поддержка близких</h2>
+                <h2 id="pricing-title">{isEnglish ? "Digital support for loved ones" : "Цифровая поддержка близких"}</h2>
               </Reveal>
             </div>
             <div className="pricing-grid">
@@ -383,15 +268,17 @@ export function App() {
                       <img src={planImages[index]} alt="" />
                     </div>
                     <div>
-                      <h3>{plan.name}</h3>
-                      <p>{plan.description}</p>
+                      <h3>{isEnglish ? englishPlans[index].name : plan.name}</h3>
+                      <p>{isEnglish ? englishPlans[index].description : plan.description}</p>
                     </div>
                       <strong className="plan-price" aria-label={`${plan.price.toFixed(2)} в месяц`}>
                         <CurrencyPrice value={plan.price} />
-                        <small>/мес</small>
+                        <small>{isEnglish ? "/mo" : "/мес"}</small>
                       </strong>
                     <ul>
-                      {plan.features.map((feature) => <li key={feature}>{feature}</li>)}
+                      {plan.features.map((feature, featureIndex) => (
+                        <li key={feature}>{isEnglish ? englishPlans[index].features[featureIndex] : feature}</li>
+                      ))}
                     </ul>
                   </article>
                 </Reveal>
@@ -400,36 +287,77 @@ export function App() {
           </section>
         </Reveal>
 
-        <UnitEconomicsSimulator />
-
         <Reveal className="section-wrap app-panel-wrap" delay={120}>
           <section className="app-panel" id="app" aria-labelledby="app-panel-title">
-            <div className="app-panel-copy">
-              <h2 id="app-panel-title">Как будет работать приложение</h2>
-              <p>
-                Один экран для задачи, помощи и результата — без лишних звонков и сложных терминов.
-              </p>
-              <div className="app-flow" aria-label="Как будет работать приложение">
-                <div><strong>01</strong><span>Человек выбирает задачу</span></div>
-                <div><strong>02</strong><span>Получает помощь оператора</span></div>
-                <div><strong>03</strong><span>При необходимости подключается мастер</span></div>
-              </div>
+            <div className="app-section-heading">
+              <span className="app-eyebrow">{isEnglish ? "CLEAR AT EVERY STEP" : "ПОНЯТНО НА КАЖДОМ ШАГЕ"}</span>
+              <h2 id="app-panel-title">{isEnglish ? "A simple path from question to solution" : "Как устроена помощь — от вопроса до результата"}</h2>
+              <p>{isEnglish ? "No complicated menus. Choose what is not working, and a real person will guide you through it." : "Без сложных меню: человек выбирает, что не получается, а оператор спокойно помогает разобраться."}</p>
             </div>
-            <div className="app-mockup" aria-label="Предпросмотр будущего приложения">
-              <div className="app-window">
-                <div className="app-window-top">
-                  <span className="app-window-title">Цифровая поддержка</span>
-                  <span className="app-status">На связи</span>
+
+            <div className="app-journey">
+              <div className="app-steps" role="group" aria-label={isEnglish ? "Digital support steps" : "Этапы цифровой помощи"}>
+                <button
+                  type="button"
+                  className={`app-step${activeHelpStep === 0 ? " is-active" : ""}`}
+                  aria-pressed={activeHelpStep === 0}
+                  onClick={() => setActiveHelpStep(0)}
+                >
+                  <span className="app-step-number">01</span>
+                  <span className="app-step-copy"><strong>{isEnglish ? "Choose what you need help with" : "Человек выбирает, что не получается"}</strong><span>{isEnglish ? "For example, opening an app or setting up a video call." : "Например, войти в приложение или настроить видеозвонок."}</span></span>
+                  <span className="app-step-indicator" aria-hidden="true">↗</span>
+                </button>
+                <button
+                  type="button"
+                  className={`app-step${activeHelpStep === 1 ? " is-active" : ""}`}
+                  aria-pressed={activeHelpStep === 1}
+                  onClick={() => setActiveHelpStep(1)}
+                >
+                  <span className="app-step-number">02</span>
+                  <span className="app-step-copy"><strong>{isEnglish ? "A support guide helps" : "Оператор помогает"}</strong><span>{isEnglish ? "They take it one step at a time, remotely and in plain language." : "Спокойно проходит всё вместе с человеком, удалённо и простыми словами."}</span></span>
+                  <span className="app-step-indicator" aria-hidden="true">↗</span>
+                </button>
+                <button
+                  type="button"
+                  className={`app-step${activeHelpStep === 2 ? " is-active" : ""}`}
+                  aria-pressed={activeHelpStep === 2}
+                  onClick={() => setActiveHelpStep(2)}
+                >
+                  <span className="app-step-number">03</span>
+                  <span className="app-step-copy"><strong>{isEnglish ? "Family sees the outcome" : "Семья видит итог"}</strong><span>{isEnglish ? "A short update after each request. If a technician is needed, the visit is agreed in advance." : "Короткий отчёт после помощи. Если нужен мастер — заранее согласуем визит."}</span></span>
+                  <span className="app-step-indicator" aria-hidden="true">↗</span>
+                </button>
+              </div>
+
+              <div className="app-demo" aria-label="Пример будущего экрана приложения" aria-live="polite">
+                <div className="app-demo-topline">
+                  <span className="app-demo-brand"><span className="app-demo-mark" aria-hidden="true">l</span>Lumo</span>
+                  <span className="app-demo-caption">{isEnglish ? "APP PREVIEW" : "ПРИМЕР БУДУЩЕГО ЭКРАНА"}</span>
                 </div>
-                <div className="app-window-card">
-                  <span className="app-window-kicker">Сегодня</span>
-                  <h3>Чем помочь?</h3>
-                  <p>Выберите задачу — мы проведём вас по шагам.</p>
-                  <div className="app-task-list">
-                    <span>Разобраться со смартфоном</span>
-                    <span>Настроить приложение</span>
-                    <span>Решить цифровой вопрос</span>
-                  </div>
+                <div className="app-window">
+                <div className="app-window-top">
+                  <span className="app-window-title">{isEnglish ? (activeHelpStep === 0 ? "New request" : activeHelpStep === 1 ? "Support is here" : "Request summary") : (activeHelpStep === 0 ? "Новая задача" : activeHelpStep === 1 ? "Помощь рядом" : "Итог обращения")}</span>
+                  <span className="app-status"><i aria-hidden="true" />{isEnglish ? (activeHelpStep === 1 ? "Guide is online" : activeHelpStep === 2 ? "Completed" : "Ready to start") : (activeHelpStep === 1 ? "Оператор на связи" : activeHelpStep === 2 ? "Готово" : "Можно начать")}</span>
+                </div>
+                <div className={`app-demo-content app-demo-content-${activeHelpStep}`}>
+                  {activeHelpStep === 0 && <>
+                    <span className="app-window-kicker">{isEnglish ? "Where shall we start?" : "С чего начнём?"}</span>
+                    <h3>{isEnglish ? "What do you need help with?" : "Что не получается?"}</h3>
+                    <p>{isEnglish ? "Choose a topic and a guide will help you." : "Выберите тему — оператор поможет разобраться."}</p>
+                    <div className="app-task-list"><span>{isEnglish ? "Open an app" : "Войти в приложение"}</span><span>{isEnglish ? "Set up a video call" : "Настроить видеозвонок"}</span><span>{isEnglish ? "Find a setting" : "Найти нужную настройку"}</span></div>
+                  </>}
+                  {activeHelpStep === 1 && <>
+                    <span className="app-window-kicker">{isEnglish ? "One small step at a time" : "Спокойно, шаг за шагом"}</span>
+                    <h3>{isEnglish ? "We’ll figure it out together" : "Разберёмся вместе"}</h3>
+                    <div className="app-chat-thread"><span className="app-chat-bubble is-user">{isEnglish ? "I can’t open a photo" : "Не получается открыть фото"}</span><span className="app-chat-bubble">{isEnglish ? "Let’s try together. I’ll show you what to tap." : "Давайте посмотрим вместе. Я подскажу, куда нажать."}</span><span className="app-chat-note">{isEnglish ? "Clear, patient guidance" : "Оператор объясняет простыми словами"}</span></div>
+                  </>}
+                  {activeHelpStep === 2 && <>
+                    <span className="app-window-kicker">{isEnglish ? "Request complete" : "Задача завершена"}</span>
+                    <h3>{isEnglish ? "All set" : "Всё получилось"}</h3>
+                    <p>{isEnglish ? "The video call is ready. Your loved one can now make one on their own." : "Видеозвонок настроен. Близкий знает, как позвонить самостоятельно."}</p>
+                    <div className="app-result-card"><span className="app-result-check" aria-hidden="true">✓</span><span><strong>{isEnglish ? "A note for the family" : "Короткий отчёт для семьи"}</strong><small>{isEnglish ? "What we did and what to remember" : "Что сделали и что важно помнить"}</small></span></div>
+                  </>}
+                </div>
                 </div>
               </div>
             </div>
@@ -441,15 +369,14 @@ export function App() {
       <footer className="site-footer">
         <div className="footer-main">
           <div className="footer-brand">
-            <strong>Цифровая поддержка близких</strong>
-            <p>Помогаем вкатиться в цифровой мир не цифровым людям</p>
+            <strong>{isEnglish ? "Digital support for loved ones" : "Цифровая поддержка близких"}</strong>
+            <p>{isEnglish ? "Helping the non-digital generation feel at home online." : "Помогаем вкатиться в цифровой мир не цифровым людям"}</p>
             <span className="footer-address">101 Bluebird Way, Santa Monica, CA</span>
           </div>
-          <nav className="footer-nav" aria-label="Навигация в подвале">
-            <a href="#top">Главная</a>
-            <a href="#pricing">Тарифы</a>
-            <a href="#economics">Экономика</a>
-            <a href="#app">Приложение</a>
+          <nav className="footer-nav" aria-label={isEnglish ? "Footer navigation" : "Навигация в подвале"}>
+            <a href="#top">{isEnglish ? "Home" : "Главная"}</a>
+            <a href="#pricing">{isEnglish ? "Plans" : "Тарифы"}</a>
+            <a href="#app">{isEnglish ? "How it works" : "Приложение"}</a>
           </nav>
         </div>
         <div className="footer-bottom">

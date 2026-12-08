@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 395 420 130" role="img" aria-label="Lumo wordmark">
+  <title>Lumo wordmark</title>
+  <g id="wordmark" fill="none" stroke="#000000" stroke-width="21" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M148 416 V487 Q148 498 159 498 H190"/>
+    <path d="M219 438 V471 Q219 499 247 499 Q275 499 275 471 V438"/>
+    <path d="M310 498 V438 M310 459 Q310 436 338 436 Q363 436 363 461 V498 M363 459 Q363 436 390 436 Q416 436 416 461 V498"/>
+    <ellipse cx="482" cy="468" rx="33" ry="32"/>
+  </g>
+</svg>
