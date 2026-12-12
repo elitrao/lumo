@@ -9,6 +9,39 @@
   font-weight:600;
   font-size:16px;
 }
+html:has(.boot-screen) { overflow:hidden; scrollbar-gutter:stable }
+.boot-screen {
+  position:fixed; inset:0; z-index:100; background:black; color:#fffdf6;
+  display:grid; justify-items:center; align-content:center; gap:clamp(24px,5svh,56px);
+  animation:boot-exit .55s ease-in-out 3.45s forwards;
+}
+.boot-screen + .blueprint { visibility:hidden; animation:boot-ready 0s 3.45s forwards }
+@keyframes boot-ready { to { visibility:visible } }
+.boot-brand { width:clamp(108px,10vw,160px); animation:blue-enter .55s ease-out both }
+.boot-messages {
+  display:grid; place-items:center; width:min(90vw,15em); text-align:center;
+  font-size:clamp(30px,min(5vw,9svh),76px); line-height:1.09; letter-spacing:-.055em; font-weight:750;
+}
+.boot-messages span { grid-area:1/1; text-wrap:balance; animation:boot-line 1.15s ease-in-out both }
+.boot-messages span:last-child { color:#89a3ff; animation-name:boot-final }
+.boot-progress { width:min(60vw,390px); height:7px; background:#26262e; border-radius:99px }
+.boot-progress div {
+  position:relative; height:100%; border-radius:inherit; background:#89a3ff;
+  animation:boot-fill 3.4s cubic-bezier(.36,.1,.4,1) both;
+}
+.boot-progress img {
+  position:absolute; left:100%; top:50%; translate:-50% -50%; width:clamp(46px,5vw,74px);
+  animation:boot-rock 1.15s ease-in-out infinite alternate;
+}
+@keyframes boot-rock { from { rotate:-14deg } to { rotate:13deg } }
+@keyframes boot-fill { from { width:0 } to { width:100% } }
+@keyframes boot-line {
+  0% { opacity:0; transform:translateY(.25em) }
+  24%,76% { opacity:1; transform:none }
+  100% { opacity:0; transform:translateY(-.25em) }
+}
+@keyframes boot-final { 0% { opacity:0; transform:translateY(.25em) } 28%,100% { opacity:1; transform:none } }
+@keyframes boot-exit { to { opacity:0 } }
 .blueprint :where(header,nav,a,button,footer,h2) {
   display:flex;
   align-items:center;
@@ -47,15 +80,19 @@
 .blue-copy em { color:var(--cobalt); font-style:normal; white-space:nowrap }
 .blue-copy p { margin:1.5em auto 1.8em; width:min(25em,56vw); color:#d5d6df; font-size:clamp(17px,min(1.45vw,2.7svh),24px); line-height:1.5; letter-spacing:-.02em; font-weight:500; text-wrap:balance }
 .blue-copy a {
-  margin-inline:auto; width:fit-content; padding:.95em 1.55em;
-  border-radius:999px; background:var(--cobalt); color:#070c1e;
+  margin-inline:auto; width:fit-content; padding:.92em 1.35em; gap:.68em;
+  border-radius:999px; background:#4056d6; color:#fff;
   font-size:clamp(16px,1.1vw,19px); font-weight:750;
   transition:background-color .24s ease;
 }
-.blue-copy a:hover { background-color:#abc0ff }
-.blue-copy a:active { background-color:#7896f5 }
+.blue-copy a svg { width:1.55em; height:1.55em; color:#e1e7ff; transition:scale .3s ease }
+.blue-copy a:hover { background-color:#4c60e3 }
+.blue-copy a:active { background-color:#3346b9 }
+@media(prefers-reduced-motion:no-preference) {
+  .blue-copy a:hover svg { scale:1.08 }
+}
 .pop-art { position:absolute; inset:0; max-width:1900px; margin:auto; pointer-events:none; z-index:-1; animation:blue-enter 1s ease-out both }
-.pop-art > * {
+.pop-art > img {
   position:absolute;
   translate:calc(var(--pop-x,0px) * var(--depth)) calc(var(--pop-y,0px) * var(--depth));
   transition:translate .85s cubic-bezier(.18,.75,.3,1);
@@ -219,7 +256,7 @@
   .blue-copy { padding:clamp(56px, 23svh - 76px, 155px) 0 }
   .blue-copy h1 { font-size:9.1vw }
   .blue-copy p { margin:24px auto; width:min(84vw,24em); font-size:16px }
-  .blue-copy a { margin:auto; font-size:15px; padding:16px }
+  .blue-copy a { font-size:16px }
   .pop-art .pop-nw { top:5%; left:8%; width:min(21%,106px) }
   .pop-art .pop-ne { top:7%; right:10%; width:min(17%,86px) }
   .pop-art .pop-sw { bottom:7%; left:8%; width:min(24%,120px) }
@@ -232,7 +269,60 @@
   .blue-block h2 { font-size:8.4vw }
   .blue-grid .reveal { transition-delay:0ms }
 }
+.hero-chat { position:absolute; inset:0; font-size:clamp(14px,1.18vw,22px); font-weight:750; letter-spacing:-.03em }
+.hero-chat span {
+  position:absolute; padding:.78em 1.12em; line-height:1.28; color:#090910;
+  background:var(--cobalt); border-radius:1.4em 1.4em .25em 1.4em;
+  right:18%; bottom:36%; rotate:4deg; transform-origin:bottom right;
+  max-width:min(19vw,17em); text-wrap:balance;
+  animation:chat-reply 7s ease-in-out infinite both;
+}
+.hero-chat .chat-question {
+  left:calc(5% + min(14%,23svh)); right:auto; top:calc(11% + min(11vw,20svh,210px)); bottom:auto;
+  rotate:-5deg; background:#fffaf0; border-radius:.4em 1.4em 1.4em 1.4em; transform-origin:top left;
+}
+.hero-chat span:not(.chat-question) { right:19% }
+.hero-chat span::before {
+  content:""; position:absolute; top:-.38em; left:-.38em; width:1.45em; height:1.45em;
+  background:inherit; clip-path:polygon(0 0,100% 34%,38% 100%);
+}
+.hero-chat span:not(.chat-question)::before {
+  inset:auto -.38em -.38em auto; rotate:180deg;
+}
+.hero-chat span:first-child { animation-name:chat-ask }
+.hero-chat .chat-typing { display:flex; gap:.3em; padding-block:1.22em; animation-name:chat-type }
+.chat-typing i { width:.4em; height:.4em; border-radius:50%; background:currentColor; animation:chat-dot .78s ease-in-out infinite }
+.chat-typing i:nth-child(2) { animation-delay:.13s }
+.chat-typing i:last-child { animation-delay:.26s }
+.boot-screen + .blueprint .hero-chat * { animation-play-state:paused }
+@keyframes chat-ask {
+  0%,4%,100% { opacity:0; transform:translateY(8px) scale(.9) }
+  11%,90% { opacity:1; transform:none }
+}
+@keyframes chat-type {
+  0%,18%,37%,100% { opacity:0; transform:scale(.8) }
+  23%,33% { opacity:1; transform:none }
+}
+@keyframes chat-dot { 50% { transform:translateY(-.22em); opacity:.45 } }
+@keyframes chat-reply {
+  0%,36%,100% { opacity:0; transform:translateY(8px) scale(.9) }
+  43%,90% { opacity:1; transform:none }
+}
+@media(max-width:1250px) {
+  .hero-chat .chat-question { left:16%; max-width:17vw }
+  .hero-chat span:not(.chat-question) { right:8%; bottom:43% }
+}
+@media(max-width:1000px) {
+  .blue-copy { padding-block:max(90px,12svh) }
+  .pop-art .pop-ne,.pop-art .pop-sw { display:none }
+  .pop-art .pop-nw { width:min(16vw,80px); top:4%; left:5% }
+  .pop-art .pop-se { width:min(17vw,86px); bottom:4%; right:5% }
+  .hero-chat { font-size:clamp(12px,3.55vw,16px) }
+  .hero-chat .chat-question { left:calc(5% + min(16vw,80px) + 18px); top:8%; max-width:min(70vw,22em); rotate:-3deg }
+  .hero-chat span:not(.chat-question) { right:24%; bottom:8%; rotate:3deg; max-width:min(70vw,22em) }
+}
 @media(prefers-reduced-motion:reduce){
+  .hero-chat .chat-typing { display:none }
   .pop-art > * { translate:none }
   .blueprint *, .blueprint .reveal { animation:none!important; transition:none!important; transform:none!important }
 }

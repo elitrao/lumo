@@ -79,14 +79,38 @@ function CurrencyPrice({ value, en }) {
   );
 }
 
+function BootScreen({ en, onDone }) {
+  const messages = en
+    ? ["Setting up VPN", "Helping Mum call you from Russia", "Bringing family closer"]
+    : ["Настраиваем VPN", "Помогаем маме позвонить вам из России", "Становимся ближе"];
+
+  return (
+    <div className="boot-screen" role="status" onAnimationEnd={event => {
+      if (event.target === event.currentTarget) onDone();
+    }}>
+      <img className="boot-brand" src="/assets/lumo-pop.svg" alt={en ? "Loading Lumo" : "Загрузка Lumo"} />
+      <div className="boot-messages" aria-hidden="true">
+        {messages.map((message, i) => <span key={message} style={{ animationDelay: i * 1.15 + "s" }}>{message}</span>)}
+      </div>
+      <div className="boot-progress" aria-hidden="true">
+        <div><img src="/assets/lumo-iso.svg" alt="" /></div>
+      </div>
+    </div>
+  );
+}
+
 export function App() {
   const [language, setLanguage] = useState(() => new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru");
+  const [isBooting, setIsBooting] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
-  return <NewUI language={language} setLanguage={setLanguage}
-      plans={plans}
-      Reveal={Reveal} Flag={Flag} CurrencyPrice={CurrencyPrice} />
+  return <>
+    {isBooting && <BootScreen en={language === "en"} onDone={() => setIsBooting(false)} />}
+    <NewUI language={language} setLanguage={setLanguage}
+        plans={plans}
+        Reveal={Reveal} Flag={Flag} CurrencyPrice={CurrencyPrice} />
+  </>
 }

@@ -1,5 +1,28 @@
-import { CreditCard, ClipboardText, HouseLine, VideoCamera, ArrowRight, ArrowUpRight, ArrowUp, Check, Headset } from "@phosphor-icons/react";
+import { CreditCard, ClipboardText, HouseLine, VideoCamera, ArrowRight, ArrowUpRight, ArrowUp, Check, Headset, UserPlus } from "@phosphor-icons/react";
 import "./new-ui.css";
+import { useState } from "react";
+
+const dialogue = [
+  ["Мам, ты меня видишь? 👋", "Вижу, родной! 💙", "Mum, can you see me? 👋", "I can, sweetheart! 💙"],
+  ["Уже обжился в Испании?", "Да, вчера разобрал последний чемодан 😅", "Settling in Spain yet?", "Just unpacked my last suitcase 😅"],
+  ["Мам, а ты как там?", "Всё хорошо. Скучаю по тебе", "How are you, Mum?", "I’m good. I miss you"],
+  ["Покажешь новую квартиру?", "Сейчас скину фотку с балкона 🌊", "Can I see your new flat?", "I’ll send a photo from the balcony 🌊"],
+  ["Люблю тебя, мам 💙", "И я тебя, родной!", "Love you, Mum 💙", "Love you too, sweetheart!"],
+];
+
+function HeroChat({ en }) {
+  const [index, setIndex] = useState(0);
+  const [first, second] = dialogue[index].slice(en ? 2 : 0);
+  const mumStarts = index % 2 === 1;
+  return (
+    <div className="hero-chat">
+      <span className={mumStarts ? "chat-answer" : "chat-question"}
+        onAnimationIteration={() => setIndex(i => (i + 1) % dialogue.length)}>{first}</span>
+      <span className={mumStarts ? "chat-typing chat-question" : "chat-typing"}><i/><i/><i/></span>
+      <span className={mumStarts ? "chat-question" : "chat-answer"}>{second}</span>
+    </div>
+  );
+}
 
 const services = [
   ["WhatsApp", "whatsapp", "#50dc8b"], ["Telegram", "telegram", "#49b8ff"],
@@ -133,14 +156,18 @@ export function NewUI({ language, setLanguage, plans, Reveal, Flag, CurrencyPric
             currentTarget.style.removeProperty("--pop-y");
           }}>
           <div className="blue-copy">
-            <h1>{en ? "Digital help" : "Цифровая помощь"}<br/><em>{en ? "for your loved ones" : "для близких"}</em></h1>
-            <p>{en ? "We help older adults set up their phones and make video calls." : "Помогаем старшему поколению настроить смартфон и освоить видеозвонки"}</p>
-            <a href="mailto:hello@opora.example"><Headset size={22} weight="bold" />{en ? "Get support" : "Подключить поддержку"}</a>
+            <h1>{en ? "Loved ones" : "Близкие"}<br/><em>{en ? "online" : "онлайн"}</em></h1>
+            <p>{en ? "You’re abroad. We’re here for your loved ones. We’ll set up their phones and help you stay in touch." : "Вы за границей. Мы рядом с вашими близкими. Настроим смартфон и поможем оставаться на связи."}</p>
+            <a href="mailto:hello@opora.example">
+              {en ? "Get Lumo" : "Подключить Lumo"}
+              <UserPlus weight="bold" aria-hidden="true" />
+            </a>
           </div>
           <div className="pop-art" aria-hidden="true">
             {["nw", "ne", "sw", "se"].map(corner => (
               <img key={corner} className={`pop-${corner}`} src="/assets/lumo-iso.svg" alt="" />
             ))}
+            <HeroChat en={en} />
           </div>
         </section>
         <ServiceStrip en={en} />
