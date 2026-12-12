@@ -80,12 +80,12 @@ html:has(.boot-screen) { overflow:hidden; scrollbar-gutter:stable }
 .blue-copy em { color:var(--cobalt); font-style:normal; white-space:nowrap }
 .blue-copy p { margin:1.5em auto 1.8em; width:min(25em,56vw); color:#d5d6df; font-size:clamp(17px,min(1.45vw,2.7svh),24px); line-height:1.5; letter-spacing:-.02em; font-weight:500; text-wrap:balance }
 .blue-copy a {
-  margin-inline:auto; width:fit-content; padding:.92em 1.35em; gap:.68em;
-  border-radius:999px; background:#4056d6; color:#fff;
-  font-size:clamp(16px,1.1vw,19px); font-weight:750;
+  margin-inline:auto; width:min(100%,260px); min-height:52px; padding:.72em .9em; gap:.55em;
+  justify-content:center; border-radius:40px; background:var(--cobalt); color:#09090b;
+  font-size:16px; font-weight:800;
   transition:background-color .24s ease;
 }
-.blue-copy a svg { width:1.55em; height:1.55em; color:#e1e7ff; transition:scale .3s ease }
+.blue-copy a svg { width:1.35em; height:1.35em; color:currentColor; transition:scale .3s ease }
 .blue-copy a:hover { background-color:#4c60e3 }
 .blue-copy a:active { background-color:#3346b9 }
 @media(prefers-reduced-motion:no-preference) {
@@ -153,6 +153,23 @@ html:has(.boot-screen) { overflow:hidden; scrollbar-gutter:stable }
 .blue-grid li svg { flex:none; background:var(--cobalt); color:black; border-radius:50%; padding:4px; width:1.35em; height:1.35em }
 .family li svg { background:#090910; color:var(--cobalt) }
 .family li:last-child { font-weight:800 }
+.blue-grid .phone-connect {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.55em;
+  width:100%;
+  min-height:52px;
+  margin:22px auto 0;
+  padding:.72em .9em;
+  border-radius:40px;
+  background:var(--cobalt);
+  color:#090910;
+  font-size:16px;
+  font-weight:800;
+}
+.blue-grid .family .phone-connect { background:#090910; color:#fffaf0 }
+.blue-grid .phone-connect svg { width:1.15em; height:1.15em }
 @media(min-width:741px) {
   #pricing { padding-top:clamp(28px,3.8vw,60px); padding-bottom:clamp(28px,3.8vw,60px) }
   #pricing .pricing-title { font-size:clamp(46px,4.7vw,82px); margin-bottom:.42em }
@@ -330,6 +347,8 @@ html:has(.boot-screen) { overflow:hidden; scrollbar-gutter:stable }
 /* Intentional mobile composition: the phone layout has its own hierarchy,
    spacing and focal points instead of simply shrinking the desktop canvas. */
 @media (max-width: 740px) {
+  .boot-progress { width:min(78vw,320px); height:6px; }
+  .boot-progress img { top:50%; left:100%; width:40px; translate:-50% -50%; }
   html, body { overflow-x: hidden; }
   .blueprint { --pad: 18px; --header-height: 64px; --strip-height: 0px; }
 

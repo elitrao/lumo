@@ -1,7 +1,7 @@
 import { CreditCard, ClipboardText, HouseLine, VideoCamera, ArrowRight, ArrowUpRight, ArrowUp, Check, Headset, UserPlus } from "@phosphor-icons/react";
 import "./new-ui.css";
 import { useState, useEffect } from "react";
-import { List, X } from "@phosphor-icons/react";
+import { ArrowDown, List, X } from "@phosphor-icons/react";
 import "./phone.css";
 
 const dialogue = [
@@ -190,9 +190,9 @@ export function NewUI({ language, setLanguage, plans, Reveal, Flag, CurrencyPric
           <div className="blue-copy">
             <h1>{en ? "Loved ones" : "Близкие"}<br/><em>{en ? "online" : "онлайн"}</em></h1>
             <p>{en ? "You’re abroad. We’re here for your loved ones. We’ll set up their phones and help you stay in touch." : "Вы за границей. Мы рядом с вашими близкими. Настроим смартфон и поможем оставаться на связи."}</p>
-            <a href="mailto:hello@opora.example">
-              {en ? "Get Lumo" : "Подключить Lumo"}
-              <UserPlus weight="bold" aria-hidden="true" />
+            <a href="#pricing">
+              {en ? "Choose a plan" : "Выбрать тариф"}
+              <ArrowDown weight="bold" aria-hidden="true" />
             </a>
           </div>
           <div className="pop-art" aria-hidden="true">
@@ -233,7 +233,7 @@ export function NewUI({ language, setLanguage, plans, Reveal, Flag, CurrencyPric
                     <li key={feature}><Check weight="bold"/>{feature}</li>)}
                   <li><Check weight="bold"/>{plan.priority ? (en ? "Priority queue" : "Приоритетная очередь") : (en ? "Standard queue" : "Обычная очередь")}</li>
                 </ul>
-                {phone && <a className="phone-connect" href={"mailto:hello@opora.example?subject=Lumo%20"+plan.name}>{en ? "Get" : "Подключить"} {plan.name} <UserPlus/></a>}
+                <a className="phone-connect" href={"mailto:hello@opora.example?subject=Lumo%20"+plan.name}>{en ? "Connect" : "Подключить"} <UserPlus/></a>
               </article>
             </Reveal>)}
           </div>
