@@ -1,6 +1,8 @@
 import { CreditCard, ClipboardText, HouseLine, VideoCamera, ArrowRight, ArrowUpRight, ArrowUp, Check, Headset, UserPlus } from "@phosphor-icons/react";
 import "./new-ui.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { List, X } from "@phosphor-icons/react";
+import "./phone.css";
 
 const dialogue = [
   ["Мам, ты меня видишь? 👋", "Вижу, родной! 💙", "Mum, can you see me? 👋", "I can, sweetheart! 💙"],
@@ -131,19 +133,49 @@ function Footer({ en, pricing, how }) {
   );
 }
 
+function PhoneIntro({en, language, setLanguage, Flag, how, pricing}) {
+  const [open, toggle] = useState(false);
+  return <>
+    <header className="phone-bar" onKeyDown={e => e.key === "Escape" && toggle(false)}>
+      <a href="#top" onClick={() => toggle(false)}><img width="98" src="/assets/lumo-pop.svg" alt="Lumo"/></a>
+      <button aria-label={en ? "На русский" : "Switch to English"} onClick={() => setLanguage(en ? "ru" : "en")}><Flag language={language}/>{language.toUpperCase()}</button>
+      <button aria-expanded={open} aria-label={en ? "Menu" : "Меню"} onClick={() => toggle(!open)}>{open ? <X/> : <List/>}</button>
+      {open && <nav onClick={() => toggle(false)}><a href="#pricing">{pricing}</a><a href="#app">{how}</a><a href="#channel-title">Telegram</a></nav>}
+    </header>
+    <section className="phone-intro" onClick={() => toggle(false)}>
+      <h1>{en ? "Loved ones" : "Близкие"}<br/><em>{en ? "online" : "онлайн"}</em></h1>
+      <div className="phone-story" aria-hidden="true">
+        <img src="/assets/lumo-iso.svg" alt=""/>
+        <HeroChat en={en}/>
+        <img src="/assets/lumo-iso.svg" alt=""/>
+      </div>
+      <p>{en ? "We’ll set up your loved ones’ phones so you can stay in touch from abroad." : "Настроим смартфон вашим близким, чтобы вы оставались на связи даже из разных стран"}</p>
+      <a href="#pricing">{en ? "Choose a plan" : "Выбрать тариф"} <ArrowRight weight="bold"/></a>
+    </section>
+  </>;
+}
+
 export function NewUI({ language, setLanguage, plans, Reveal, Flag, CurrencyPrice }) {
+  const [phone, setPhone] = useState(() => window.matchMedia("(max-width:740px)").matches);
+  const [selected, select] = useState(0);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width:740px)");
+    const update = () => setPhone(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const en = language === "en";
   const how = en ? "How it works" : "Как это работает";
   const pricing = en ? "Plans" : "Тарифы";
   return (
     <div className="blueprint" id="top">
-      <header>
+      {phone ? <PhoneIntro {...{en, language, setLanguage, Flag, how, pricing}}/> : <header>
         <a className="blue-logo" href="#top"><img src="/assets/lumo-pop.svg" alt="Lumo" width="202" height="62" /></a>
         <nav><a href="#pricing">{pricing}</a><a href="#app">{how}</a></nav>
         <button onClick={() => setLanguage(en ? "ru" : "en")} aria-label={en ? "Перейти на русский" : "Switch to English"}><Flag language={language} />{language.toUpperCase()}</button>
-      </header>
+      </header>}
       <main>
-        <section className="blue-hero"
+        {!phone && <section className="blue-hero"
           onPointerMove={event => {
             if (event.pointerType !== "mouse") return;
             const hero = event.currentTarget;
@@ -169,7 +201,7 @@ export function NewUI({ language, setLanguage, plans, Reveal, Flag, CurrencyPric
             ))}
             <HeroChat en={en} />
           </div>
-        </section>
+        </section>}
         <ServiceStrip en={en} />
         <section className="blue-block" id="pricing">
           <Reveal>
@@ -182,8 +214,10 @@ export function NewUI({ language, setLanguage, plans, Reveal, Flag, CurrencyPric
               </span>?
             </h2>
           </Reveal>
+          {phone && <div className="plan-picker">{plans.map((plan,i) =>
+            <button key={plan.name} aria-pressed={selected === i} onClick={() => select(i)}>{plan.name}</button>)}</div>}
           <div className="blue-grid">
-            {plans.map((plan, i) => <Reveal key={plan.price} delay={i * 200}>
+            {(phone ? [plans[selected]] : plans).map((plan, i) => <Reveal key={phone ? "current" : plan.price} delay={i * 200}>
               <article className={plan.priority ? "family" : "personal"}>
                 <h3>{plan.name}</h3>
                 <div className="plan-art" aria-hidden="true">
@@ -199,6 +233,7 @@ export function NewUI({ language, setLanguage, plans, Reveal, Flag, CurrencyPric
                     <li key={feature}><Check weight="bold"/>{feature}</li>)}
                   <li><Check weight="bold"/>{plan.priority ? (en ? "Priority queue" : "Приоритетная очередь") : (en ? "Standard queue" : "Обычная очередь")}</li>
                 </ul>
+                {phone && <a className="phone-connect" href={"mailto:hello@opora.example?subject=Lumo%20"+plan.name}>{en ? "Get" : "Подключить"} {plan.name} <UserPlus/></a>}
               </article>
             </Reveal>)}
           </div>

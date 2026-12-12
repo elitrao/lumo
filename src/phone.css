@@ -1,0 +1,31 @@
+@media(max-width:740px) {
+  html:has(.phone-bar), body:has(.phone-bar) {overflow-x:clip;background:black}
+  .blueprint .phone-bar {height:62px;padding:0 16px;flex-wrap:nowrap;gap:6px;background:black}
+  .phone-bar a:first-child {margin-right:auto}
+  .blueprint .phone-bar button {height:44px;border:0;border-radius:22px;padding:0 12px;font-size:14px}
+  .phone-bar button:last-of-type svg {font-size:21px}
+  .blueprint .phone-bar nav {position:absolute;inset:100% 0 auto;background:#161619;display:grid;padding:16px 24px;justify-content:stretch;gap:0}
+  .phone-bar nav a {min-height:48px}
+  .phone-intro {display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;min-height:calc(100svh - 150px);padding:22px 18px;gap:16px;text-align:center;border-bottom:var(--rule)}
+  .phone-intro h1 {margin:0;font-size:min(19vw,10svh,94px);line-height:.98;font-weight:800;letter-spacing:-.07em}
+  .phone-intro em {font-style:normal;color:var(--cobalt)}
+  .phone-story {--face:clamp(50px,15vw,76px);width:min(100%,410px);position:relative;height:calc(2 * var(--face) + 32px)}
+  .phone-story img {position:absolute;width:var(--face);left:0;top:0;rotate:-12deg;animation:pop-drift 6s ease-in-out infinite}
+  .phone-story img:last-child {left:auto;right:0;top:49%;rotate:15deg;animation-delay:-3s}
+  .phone-story .hero-chat span {font-size:clamp(13px,3.8vw,16px);max-width:70%;text-align:left;rotate:0deg}
+  .phone-story .hero-chat .chat-question {top:14%;left:calc(var(--face) + 11px)}
+  .phone-story .hero-chat span:not(.chat-question) {bottom:auto;top:63%;right:calc(var(--face) + 11px);border-radius:1.4em .4em 1.4em 1.4em}
+  .phone-story .hero-chat span:not(.chat-question)::before {inset:-.38em -.38em auto auto;rotate:0deg;clip-path:polygon(100% 0,0 34%,62% 100%)}
+  .phone-intro p {margin:0;max-width:23em;text-wrap:balance;color:#d5d6df;font-size:clamp(16px,4.4vw,19px);line-height:1.4;letter-spacing:-.025em}
+  .phone-intro a,.phone-connect {background:var(--cobalt);color:black;border-radius:40px;justify-content:center;min-height:52px;font-weight:800;width:min(100%,260px)}
+  .phone-intro a svg,.phone-connect svg {font-size:21px}
+  .service-strip .service-window {flex:none}
+  .plan-picker {display:flex;max-width:540px;margin:0 auto 16px;padding:4px;background:#19191e;border-radius:40px}
+  .plan-picker button {flex:1;height:46px;background:transparent;border:none;border-radius:28px;font-size:16px;transition:background .25s}
+  .plan-picker button[aria-pressed=true] {background:#fffaf0;color:black}
+  .phone-connect {margin:22px auto 0;width:100%}
+  .family .phone-connect {background:black;color:white}
+  .blue-block#app .guide-step {padding:14px 0 14px 10px}
+  .channel .flight {pointer-events:none;width:22%}
+  #channel-title {scroll-margin-top:90px}
+}
