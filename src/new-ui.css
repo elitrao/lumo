@@ -30,10 +30,13 @@ html:has(.boot-screen) { overflow:hidden; scrollbar-gutter:stable }
   animation:boot-fill 3.4s cubic-bezier(.36,.1,.4,1) both;
 }
 .boot-progress img {
-  position:absolute; left:100%; top:50%; translate:-50% -50%; width:clamp(46px,5vw,74px);
+  --radius:clamp(23px,2.5vw,37px);
+  position:absolute; right:calc(0px - var(--radius)); top:calc(50% - var(--radius));
+  width:calc(2 * var(--radius)); height:calc(2 * var(--radius)); max-width:none;
+  object-fit:contain;
   animation:boot-rock 1.15s ease-in-out infinite alternate;
 }
-@keyframes boot-rock { from { rotate:-14deg } to { rotate:13deg } }
+@keyframes boot-rock { from { transform:rotate(-14deg) } to { transform:rotate(13deg) } }
 @keyframes boot-fill { from { width:0 } to { width:100% } }
 @keyframes boot-line {
   0% { opacity:0; transform:translateY(.25em) }
@@ -348,7 +351,7 @@ html:has(.boot-screen) { overflow:hidden; scrollbar-gutter:stable }
    spacing and focal points instead of simply shrinking the desktop canvas. */
 @media (max-width: 740px) {
   .boot-progress { width:min(78vw,320px); height:6px; }
-  .boot-progress img { top:50%; left:100%; width:40px; translate:-50% -50%; }
+  .boot-progress img { --radius:20px; }
   html, body { overflow-x: hidden; }
   .blueprint { --pad: 18px; --header-height: 64px; --strip-height: 0px; }
 
