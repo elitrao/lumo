@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 150">
+  <path id="bubble" d="M37 20H115Q141 20 141 46V87Q141 113 115 113H84L50 138Q44 142 44 135V113H37Q11 113 11 87V46Q11 20 37 20Z" fill="#87d4ff" stroke="#fffaf1" stroke-width="14"/>
+  <path d="M37 20H115Q141 20 141 46V87Q141 113 115 113H84L50 138Q44 142 44 135V113H37Q11 113 11 87V46Q11 20 37 20Z" fill="#87d4ff" stroke="black" stroke-width="5"/>
+  <path d="M76 95C68 89 43 75 43 57C43 39 65 34 76 50C87 34 109 39 109 57C109 75 84 89 76 95Z" fill="#627eff" stroke="#090909" stroke-width="5"/>
+  <path d="M155 2Q156 15 169 17Q156 19 155 32Q153 19 141 17Q153 15 155 2" fill="#fffaf1"/>
+</svg>
