@@ -97,7 +97,7 @@ function Guide({ en, title, Reveal }) {
   );
 }
 
-const telegramUrl = import.meta.env.VITE_TELEGRAM_URL || "https://telegram.org/";
+const telegramUrl = import.meta.env.VITE_TELEGRAM_URL || "https://t.me/lumofamily";
 
 function Footer({ en, pricing, how }) {
   return (
