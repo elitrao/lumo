@@ -59,8 +59,11 @@ function Reveal({ children, className = "", delay = 0 }) {
   );
 }
 
-function CurrencyPrice({ value, en }) {
+function CurrencyPrice({ value, en, months, discount }) {
   const [currencyIndex, setCurrencyIndex] = useState(0);
+  const cents = Math.round(value * (100 - discount));
+  const format = amount => (amount / 100).toFixed(2).replace(".", en ? "." : ",");
+  const symbol = currencies[currencyIndex];
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -70,12 +73,18 @@ function CurrencyPrice({ value, en }) {
   }, []);
 
   return (
-    <span className="currency-price" aria-label={`${currencies[currencyIndex]}${value.toFixed(2)}`}>
+    <div className="plan-cost" key={months}>
+    <strong><span className="currency-price" aria-label={symbol + format(cents)}>
       <span key={currencyIndex} className="price-currency" aria-hidden="true">
         {currencies[currencyIndex]}
       </span>
-      <span className="price-value">{value.toFixed(2).replace(".", en ? "." : ",")}</span>
-    </span>
+      <span className="price-value">{format(cents)}</span>
+    </span><small>{en ? "/mo" : "/мес."}</small></strong>
+    {discount > 0 && <div className="plan-total">
+      <s>{symbol}{format(Math.round(value * 100) * months)}</s>
+      <b>{symbol}{format(cents * months)}</b> {en ? "for" : "за"} {months} {en ? "months" : "мес."}
+    </div>}
+    </div>
   );
 }
 

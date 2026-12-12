@@ -82,14 +82,26 @@ html:has(.boot-screen) { overflow:hidden; scrollbar-gutter:stable }
 .blue-copy h1 { font-size:clamp(46px,min(6.65vw,13svh),120px); line-height:1.06 }
 .blue-copy em { color:var(--cobalt); font-style:normal; white-space:nowrap }
 .blue-copy p { margin:1.5em auto 1.8em; width:min(25em,56vw); color:#d5d6df; font-size:clamp(17px,min(1.45vw,2.7svh),24px); line-height:1.5; letter-spacing:-.02em; font-weight:500; text-wrap:balance }
-.blue-copy a {
+.guide-action {margin-top:clamp(32px,4vw,60px)}
+.guide-action a,.blue-copy a {
   margin-inline:auto; width:min(100%,260px); min-height:52px; padding:.72em .9em; gap:.55em;
   justify-content:center; border-radius:40px; background:var(--cobalt); color:#09090b;
   font-size:16px; font-weight:800;
   transition:background-color .24s ease;
 }
 .blue-copy a svg { width:1.35em; height:1.35em; color:currentColor; transition:scale .3s ease }
-.blue-copy a:hover { background-color:#4c60e3 }
+.guide-action a svg {font-size:21px}
+.guide-action a:hover,.blue-copy a:hover { background-color:#a9bcff }
+@media(prefers-reduced-motion:no-preference) {
+  #app .reveal {
+    transition-duration:1.55s;
+    transition-timing-function:cubic-bezier(.22,.65,.25,1);
+  }
+  #app .reveal:not(.is-visible) {transform:translateY(18px)}
+}
+@media(max-width:1050px) and (prefers-reduced-motion:no-preference) {
+  #app .guide-step, #app .guide-action {transition-delay:calc(var(--reveal-delay,0ms) * .8)}
+}
 .blue-copy a:active { background-color:#3346b9 }
 @media(prefers-reduced-motion:no-preference) {
   .blue-copy a:hover svg { scale:1.08 }
@@ -156,6 +168,32 @@ html:has(.boot-screen) { overflow:hidden; scrollbar-gutter:stable }
 .blue-grid li svg { flex:none; background:var(--cobalt); color:black; border-radius:50%; padding:4px; width:1.35em; height:1.35em }
 .family li svg { background:#090910; color:var(--cobalt) }
 .family li:last-child { font-weight:800 }
+.periods {
+  display:flex; max-width:540px; margin:40px auto 28px; padding:5px;
+  background:#19191e; border-radius:36px; border:var(--rule);
+}
+.periods button {
+  position:relative; flex:1; justify-content:center; height:48px; padding:0;
+  border:0; border-radius:30px; background:transparent; font:inherit;
+  font-weight:750; font-size:clamp(13px,3.5vw,17px); transition:background .3s,color .3s;
+}
+.periods button[aria-pressed=true] {background:#fffaf0;color:#090910}
+.periods span {
+  position:absolute; top:-16px; background:#bdceff; color:#090910;
+  padding:4px 9px; border-radius:18px; font-size:.84em; line-height:1;
+  font-weight:800; rotate:-6deg; transition:rotate .3s,translate .3s;
+}
+.periods button:last-child span {background:#89a3ff;rotate:7deg;font-size:.95em}
+.periods button:hover span,.periods button[aria-pressed=true] span {rotate:0deg;translate:0 -3px}
+.plan-cost {display:flow-root;margin-bottom:16px}
+.plan-total {font-size:clamp(13px,1.15vw,16px);line-height:1.4}
+.plan-total s {opacity:.72;margin-right:.55em}
+@media(prefers-reduced-motion:no-preference) {
+  .plan-cost {animation:blue-enter .4s ease-out}
+}
+@media(max-width:740px) {
+  .blue-grid .plan-cost strong {font-size:clamp(44px,14vw,54px);margin:18px 0 10px}
+}
 .blue-grid .phone-connect {
   display:flex;
   align-items:center;
